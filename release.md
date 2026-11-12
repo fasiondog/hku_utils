@@ -5,6 +5,8 @@
 
 - feat(thread): run_available_task_once 支持 local_only 参数；非工作线程仅在最外层等待时帮助执行任务以避免递归无界栈溢出，新增栈剩余空间检测（remaining_stack_size/has_stack_for_foreign_task），栈不足时不再接管外部队列任务
 - feat(arithmetic): 新增 truncToMultiple，将数值向零截断取整到指定单位的整数倍，输入非法或商超出 int64 范围时返回 NaN
+- perf(log): logger 热路径改用原子裸指针缓存（getHikyuuLoggerRaw），每次日志调用免锁且免去 shared_ptr 引用计数开销；initLogger 替换 logger 时旧实例保留至进程退出以保证并发读安全
+- fix(db_connect): 协程返回结果改以具名 tuple 绑定，避免结构化绑定触发 GCC -Wmaybe-uninitialized 误报；renumberPlaceholders 结果同样改用具名 pair 拆解
 
 ## 1.5.5 - 2026年10月6日
 
