@@ -66,7 +66,7 @@ static void publishLogger(const std::shared_ptr<spdlog::logger>& logger) {
     g_logger_ptr.store(logger.get(), std::memory_order_release);
 }
 
-spdlog::logger* HKU_UTILS_API getHikyuuLoggerRaw() {
+HKU_UTILS_API spdlog::logger* getHikyuuLoggerRaw() {
     spdlog::logger* logger = g_logger_ptr.load(std::memory_order_acquire);
     if (logger) {
         return logger;
@@ -91,7 +91,7 @@ std::shared_ptr<spdlog::logger> getHikyuuLogger() {
     return state.current;
 }
 
-void HKU_UTILS_API initLogger(bool not_use_color, const std::string& filename) {
+HKU_UTILS_API void initLogger(bool not_use_color, const std::string& filename) {
     std::string logname("hikyuu");
     // Drop the previous registration so a repeated initLogger replaces the logger cleanly
     spdlog::drop(logname);
