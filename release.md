@@ -1,7 +1,6 @@
-
 # 版本发布说明
 
-## 1.5.6
+## 1.5.6 - 2026年11月28日
 
 - feat(thread): run_available_task_once 支持 local_only 参数；非工作线程仅在最外层等待时帮助执行任务以避免递归无界栈溢出，新增栈剩余空间检测（remaining_stack_size/has_stack_for_foreign_task），栈不足时不再接管外部队列任务
 - feat(arithmetic): 新增 truncToMultiple，将数值向零截断取整到指定单位的整数倍，输入非法或商超出 int64 范围时返回 NaN
@@ -27,7 +26,7 @@
 - fix(arithmetic): byteToHexStr / byteToHexStrForPrint 不再用裸 new[]/delete[] 中间缓冲（std::string(buf) 拷贝遇 bad_alloc 会跳过 delete 泄漏），改为直接构造到返回的 std::string，输出内容不变
 - fix(ini_parser): IniParser::read 剥离首部 UTF-8 BOM，避免 Windows 编辑器保存的带 BOM .ini 首行 [section] 因 BOM 未通过解析而整文件抛 logic_error（带/不带 BOM 均支持）
 - fix(parameter): Parameter::support 不再向 stdout 打印不支持的类型名（调用方 set 已在 logic_error 消息里携带该名称）；Parameter::type 的不支持回退拼写修正 Unknow → Unknown（对外返回值行为变更）
-- fix(any_to_string): string_to_any<unsigned int> 先做范围校验再转换，消除 stoul（64位 unsigned long）结果窄化到 unsigned int 时对 >UINT_MAX 输入的静默截断（现抛出 out_of_range，与其他整型特化按自身宽度报错一致）
+- fix(any_to_string): string_to_any<unsigned int></unsigned> 先做范围校验再转换，消除 stoul（64位 unsigned long）结果窄化到 unsigned int 时对 >UINT_MAX 输入的静默截断（现抛出 out_of_range，与其他整型特化按自身宽度报错一致）
 - fix(os): getUserDir 取不到用户目录时不再用裸 printf 向 stdout 输出（库不应有的杂散 I/O、绕过日志），改走 HKU_WARN
 - fix(http_client): 修复 url_escape 对非 ASCII 字节的转义损坏
 - fix(http_client): 流式响应改用实际写入的 body 字节数作为数据块长度，修正 chunked 响应混入分帧字节、多算/少算的问题
@@ -62,7 +61,7 @@
 - fix(db_connect): libmysqlclient 驱动不再显式开启 CLIENT_MULTI_STATEMENTS，限制字符串拼接 SQL 注入时的多语句堆叠执行
 - fix(db_connect): MySQL exec（libmysqlclient/boost 同步及异步）断线重连后仅重放只读语句（SELECT/SHOW/DESC/DESCRIBE/EXPLAIN），避免写语句在服务端可能已提交的情况下被重复执行
 - fix(db_connect): 全驱动整数边界加固：int64 读入窄有符号/无符号类型越界、负值读入窄无符号类型、uint64 超 INT64_MAX 绑定均显式抛异常；libmysqlclient 结果读取区分 unsigned 标志，BIGINT UNSIGNED 不再被读成负数
-- fix(db_connect): SQL NULL 读取统一映射为 Null 哨兵（整数/uint64 取类型最大值、浮点取 NaN、日期取 Null<Datetime>），NULL blob 统一抛 null_blob_exception 而空 blob 返回空值，NULL 与 0/空值可区分；负值 int64 读入 uint64 按位重解释（SQLite 等仅 int64 存储的驱动可还原 uint64 位模式）
+- fix(db_connect): SQL NULL 读取统一映射为 Null 哨兵（整数/uint64 取类型最大值、浮点取 NaN、日期取 Null<Datetime></datetime>），NULL blob 统一抛 null_blob_exception 而空 blob 返回空值，NULL 与 0/空值可区分；负值 int64 读入 uint64 按位重解释（SQLite 等仅 int64 存储的驱动可还原 uint64 位模式）
 - fix(db_connect): libmysqlclient 预处理语句参数值按占位符槽位复用存储，重复 exec 不再累积内存；prepare 断线重连判定改用 mysql_stmt_errno 真实错误码（仅连接丢失才重连），语句层异常携带真实 MySQL 错误码
 - fix(db_connect): libmysqlclient 的 sub_bindText(idx, const char*, len) 按 len 构造绑定值，内嵌 NUL 不再被截断，与 sqlite/duckdb/boost 驱动行为对齐
 - fix(db_connect): AsyncSQLite 以连接级互斥锁串行化全部 sqlite3 调用，消除用户线程 prepare/bind/getColumn/finalize 与连接线程 step 并发违反 NOMUTEX 契约的数据竞争；连接析构先排空内部线程池再关闭句柄；语句改持连接 shared_ptr，连接先于语句释放不再悬空
@@ -109,7 +108,7 @@
 - fix(utilities): copyFile 校验源文件/目标文件是否成功打开及流状态，源不存在或目标目录无效时返回 false 且不再生成空目标，空源文件拷贝仍正常成功
 - fix(utilities): moFileReader 解析 .mo 前先获取实际数据长度并校验头中的字符串数量、描述表偏移及每个字符串的长度/偏移（禁止负数和越界），截断读改查 failbit（原只查 badbit 致畸形文件静默返回空翻译），bad_alloc 转为错误码，错误返回路径的缓冲区泄漏一并修复
 - fix(utilities): ResourcePool/ResourceVersionPool 的 count/idleCount 及 maxPoolSize/maxIdleSize 读取改为在互斥锁内进行（m_mutex 改 mutable），修复与 get/归还/setter 并发时的无锁数据竞争
-- fix(utilities): Null<T> 未显式特化的宽度改按类型自身取最大值（整型）与 NaN（浮点），不再退化为默认构造的 0；Linux x86_64 上 uint64_t 为 unsigned long 时 Null<uint64_t> 此前等于 0，Null Datetime 的 ticks/number 等哨兵随之失效
+- fix(utilities): Null<T></t> 未显式特化的宽度改按类型自身取最大值（整型）与 NaN（浮点），不再退化为默认构造的 0；Linux x86_64 上 uint64_t 为 unsigned long 时 Null<uint64_t> 此前等于 0，Null Datetime 的 ticks/number 等哨兵随之失效
 - fix(utilities): Null<int64_t> 的转换算子补 const，修复 Linux 上与 const 对象比较（如 doctest 断言）无法编译
 - fix(db_connect): null_blob_exception 与 SQLException 补上 key function 与导出宏，修复跨动态库边界 catch 不到这两个异常的问题（NULL blob 读取断言在 shared 形态下失败）
 
