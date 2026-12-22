@@ -190,7 +190,7 @@ auto parallel_for_index_single(size_t start, size_t end, FunctionType f, size_t 
 
 namespace detail {
 /** Rebuild the pool discarded by fork; null if it was never initialized */
-GlobalStealThreadPool* HKU_UTILS_API create_global_task_group();
+HKU_UTILS_API GlobalStealThreadPool* create_global_task_group();
 
 /** Remaining usable stack of the current thread in bytes, 0 when it cannot be determined */
 size_t HKU_UTILS_API remaining_stack_size(size_t* total_size = nullptr);

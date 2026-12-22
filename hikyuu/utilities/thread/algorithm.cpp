@@ -92,7 +92,7 @@ size_t HKU_UTILS_API get_global_task_group_work_num() {
 
 namespace detail {
 
-GlobalStealThreadPool* HKU_UTILS_API create_global_task_group() {
+HKU_UTILS_API GlobalStealThreadPool* create_global_task_group() {
     if (global_steal_thread_pool) {
         return global_steal_thread_pool.get();
     }
