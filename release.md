@@ -1,5 +1,9 @@
 # 版本发布说明
 
+## 1.5.7 - 
+
+- fix(thread): 修复 fork 后子进程继承父进程全局线程池状态导致的死锁与停止标志残留，子进程首次并行调用时重建线程池，并在帮助执行任务的重入路径上禁止嵌套并行
+
 ## 1.5.6 - 2026年11月28日
 
 - feat(thread): run_available_task_once 支持 local_only 参数；非工作线程仅在最外层等待时帮助执行任务以避免递归无界栈溢出，新增栈剩余空间检测（remaining_stack_size/has_stack_for_foreign_task），栈不足时不再接管外部队列任务
