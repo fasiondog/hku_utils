@@ -2,6 +2,8 @@
 
 ## 1.5.7 - 
 
+- feat(log): initLogger 新增 multi_process 参数，启用跨进程安全的轮转文件 sink MultiProcessRotatingFileSink（通过锁文件 <filename>.lock 协调多进程写入与轮转）
+- feat(FileLock): 新增 tryLockState 区分 BUSY/FAILED，失败信息改输出到 stderr，不再依赖日志库
 - fix(thread): 修复 fork 后子进程继承父进程全局线程池状态导致的死锁与停止标志残留，子进程首次并行调用时重建线程池，并在帮助执行任务的重入路径上禁止嵌套并行
 - fix(thread): 调整 create_global_task_group 导出宏位置，修复 Windows 动态库模式下单元测试导入声明编译失败
 

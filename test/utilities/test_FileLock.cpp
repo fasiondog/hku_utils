@@ -325,3 +325,25 @@ TEST_CASE("test_FileLock_normalizeLockKey_platform") {
     CHECK_EQ(normalizeLockKey("a/b.lock"), "a/b.lock");
 #endif
 }
+
+TEST_CASE("test_FileLock_tryLockState") {
+    // A directory at the lock path can not be opened for locking: a hard failure that retrying
+    // will never fix, unlike the BUSY state of a contended lock
+    std::string dirname = lockPath("state_dir");
+    removeDir(dirname);
+    /** @arg a lock path that is a directory reports FAILED */
+    CHECK_UNARY(createDir(dirname));
+    FileLock lock(dirname);
+    CHECK(lock.tryLockState() == FileLock::LockState::FAILED);
+    CHECK_UNARY_FALSE(lock.tryLock());
+    CHECK_UNARY_FALSE(lock.waitLock(3, 1));
+    removeDir(dirname);
+
+    /** @arg a moved-from object has no lock path and reports FAILED as well */
+    FileLock moved(lockPath("state_moved"));
+    FileLock target(std::move(moved));
+    CHECK(moved.tryLockState() == FileLock::LockState::FAILED);
+    CHECK(target.tryLockState() == FileLock::LockState::LOCKED);
+    target.unlock();
+    removeFile(lockPath("state_moved"));
+}
