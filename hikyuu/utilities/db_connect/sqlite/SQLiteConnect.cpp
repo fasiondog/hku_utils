@@ -41,7 +41,7 @@ SQLiteConnect::SQLiteConnect(const Parameter &param) : DBConnectBase(param), m_d
             std::string key = getParam<std::string>("key");
             if (!key.empty()) {
                 rc = sqlite3_key(m_db, key.c_str(), static_cast<int>(key.size()));
-                SQL_CHECK(rc == SQLITE_OK, rc, sqlite3_errmsg(m_db));
+                SQL_CHECK(rc == SQLITE_OK, rc, "{}", sqlite3_errmsg(m_db));
             }
         }
 #endif
