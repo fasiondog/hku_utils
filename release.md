@@ -1,5 +1,9 @@
 # 版本发布说明
 
+## 1.5.8 - 
+
+- fix(db_connect): 修复启用 sqlcipher 时 SQLiteConnect 编译失败
+
 ## 1.5.7 - 2026年12月28日
 
 - feat(log): initLogger 新增 multi_process 参数，启用跨进程安全的轮转文件 sink MultiProcessRotatingFileSink（通过锁文件 <filename>.lock 协调多进程写入与轮转）
