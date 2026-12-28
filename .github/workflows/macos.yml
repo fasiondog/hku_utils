@@ -10,18 +10,8 @@ on:
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest]
-        arch: [arm64]
-        kind: [static, shared]
+    runs-on: macos-latest
 
-    runs-on: ${{ matrix.os }}
-
-    concurrency:
-        group: ${{ github.ref }}-${{ github.base_ref }}-${{ github.head_ref }}-macOS-${{ matrix.arch }}-${{ matrix.kind }}
-        cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
 
@@ -44,15 +34,14 @@ jobs:
           actions-cache-folder: '.xmake-cache'
           actions-cache-key: 'macosx-x64'
 
-      - name: config
+      - name: build and test (static)
         run: |
-          xmake f -c -k ${{ matrix.kind }} -y -vD --mysql=n --http_client=n
-
-      - name: build
-        run: |
+          xmake f -c -k static -y -vD --mysql=n --http_client=n
           xmake -bvD unit-test
-    
-      - name: test
-        run: |
           xmake r unit-test
-  
+
+      - name: build and test (shared)
+        run: |
+          xmake f -c -k shared -y -vD --mysql=n --http_client=n
+          xmake -bvD unit-test
+          xmake r unit-test
